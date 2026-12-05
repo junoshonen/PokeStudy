@@ -1,0 +1,21 @@
+name: pokestudy
+description: PokéStudy — Daily Anatomy로 하는 포켓몬 게임
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: '>=3.6.0 <6.0.0'
+  firebase_auth: '>=5.3.0 <8.0.0'
+  cloud_firestore: '>=5.4.0 <8.0.0'
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

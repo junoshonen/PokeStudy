@@ -1,0 +1,74 @@
+name: Build PokéStudy
+
+# PokéStudy 사이트 (junoshonen.github.io/PokeStudy) — Daily Anatomy와 코드는 따로, 데이터만 함께 (DATA.md)
+# - main에 push = 진짜 사이트 (로그인·세이브, 왼쪽에 진짜 Daily Anatomy)
+# - 다른 브랜치를 손으로 돌리면 미리보기 = /PokeStudy/preview/ (세이브 안 함, 왼쪽은 Daily Anatomy 미리보기)
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['tools/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref == 'refs/heads/main' && 'main' || 'preview' }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 30
+    env:
+      MAIN: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build
+        run: |
+          if [ "$MAIN" = "true" ]; then
+            flutter build web --release --dart-define=GAME_SITE=true --dart-define=BUILD=${{ github.sha }} --base-href /PokeStudy/ --pwa-strategy=none
+          else
+            flutter build web --release --dart-define=DA_URL=/Daily_anatomy_web/preview/?embed=poke --base-href /PokeStudy/preview/ --pwa-strategy=none
+          fi
+          sed -i "s#flutter_bootstrap.js#flutter_bootstrap.js?v=${{ github.sha }}#" build/web/index.html
+          sed -i "s#main.dart.js#main.dart.js?v=${{ github.sha }}#g" build/web/flutter_bootstrap.js
+          mkdir -p build/web/content
+          cp -r content/mon content/game build/web/content/
+          echo "${{ github.sha }}" > build/web/sha.txt
+
+      - name: Deploy (gh-pages)
+        run: |
+          git config --global user.name "ci-bot"
+          git config --global user.email "ci-bot@users.noreply.github.com"
+          for i in 1 2 3; do
+            rm -rf site
+            git clone -q --depth 1 -b gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site
+            if [ "$MAIN" = "true" ]; then
+              find site -mindepth 1 -maxdepth 1 ! -name .git ! -name preview -exec rm -rf {} +
+              cp -r build/web/. site/
+              touch site/.nojekyll
+              cp site/index.html site/404.html
+            else
+              rm -rf site/preview && mkdir -p site/preview
+              cp -r build/web/. site/preview/
+            fi
+            cd site
+            git add -A
+            if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+            git commit -qm "${{ env.MAIN == 'true' && 'site' || 'preview' }} ${{ github.sha }}"
+            if git push -q origin gh-pages; then exit 0; fi
+            cd ..
+            sleep 10
+          done
+          exit 1
