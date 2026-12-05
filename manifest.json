@@ -1,6 +1,6 @@
 {
-    "name": "daily_anatomy",
-    "short_name": "daily_anatomy",
+    "name": "PokéStudy",
+    "short_name": "PokéStudy",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
