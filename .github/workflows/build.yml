@@ -53,7 +53,7 @@ jobs:
             rm -rf site
             git clone -q --depth 1 -b gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site
             if [ "$MAIN" = "true" ]; then
-              find site -mindepth 1 -maxdepth 1 ! -name .git ! -name preview -exec rm -rf {} +
+              find site -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name preview -exec rm -rf {} +
               cp -r build/web/. site/
               touch site/.nojekyll
               cp site/index.html site/404.html
