@@ -3,8 +3,10 @@ name: Build PokéStudy
 # PokéStudy 사이트 (junoshonen.github.io/PokeStudy) — Daily Anatomy와 코드는 따로, 데이터만 함께 (DATA.md)
 # - main에 push = 진짜 사이트 (로그인·세이브, 왼쪽에 진짜 Daily Anatomy)
 # - 다른 브랜치를 손으로 돌리면 미리보기 = /PokeStudy/preview/ (세이브 안 함, 왼쪽은 Daily Anatomy 미리보기)
-# (처음 옮긴 뒤 준호님이 '빌드해' 하기 전까지는 main push로 저절로 안 돌게 — 손으로만)
 on:
+  push:
+    branches: [main]
+    paths-ignore: ['tools/**', '**.md']
   workflow_dispatch:
 
 permissions:
