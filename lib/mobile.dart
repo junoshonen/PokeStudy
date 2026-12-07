@@ -156,7 +156,7 @@ class _MobileHomeState extends State<MobileHome> {
               Expanded(child: DaFrame(key: _frameKey)),
             ]),
           ),
-          if (_hatched != null) Positioned.fill(child: _HatchView(mon: _hatched!, onClose: () => setState(() => _hatched = null))),
+          if (_hatched != null) Positioned.fill(child: FrameCover(child: _HatchView(mon: _hatched!, onClose: () => setState(() => _hatched = null)))),
         ]),
       ),
     );

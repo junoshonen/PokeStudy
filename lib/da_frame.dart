@@ -33,6 +33,22 @@ class DaBridge {
   bool _bound = false;
   bool _lockOn = false;
   String _lockText = '';
+  int _covers = 0;
+
+  /// 게임 창(이로치 알림·알 부화·대화상자)이 iframe 위를 덮는 동안 iframe이 마우스·터치를 가로채지 않게 (12/8 친구 제보:
+  /// 이로치 창의 [직접 잡기]가 안 눌리고 뒤 문제 사진만 움직임 — 브라우저에서 iframe은 그 위 Flutter 그림보다 먼저 클릭을 받음)
+  void cover(bool on) {
+    _covers = (_covers + (on ? 1 : -1)).clamp(0, 999);
+    _applyCover();
+  }
+
+  void _applyCover() {
+    try {
+      _frame?.style.setProperty('pointer-events', _covers > 0 ? 'none' : 'auto');
+    } catch (e) {
+      debugPrint('cover $e');
+    }
+  }
 
   /// 신호 받기 (화면마다 하나씩 붙였다 뗌)
   void listen(void Function(DaEvent) f) {
@@ -85,7 +101,9 @@ class DaBridge {
       ..width = '100%'
       ..height = '100%';
     n.allow = 'clipboard-write';
-    return _frame = n;
+    _frame = n;
+    _applyCover();
+    return n;
   }
 }
 
@@ -103,5 +121,48 @@ class DaFrame extends StatelessWidget {
       ui_web.platformViewRegistry.registerViewFactory('da-frame', (int id) => daBridge.frame);
     }
     return const HtmlElementView(viewType: 'da-frame');
+  }
+}
+
+/// 이 위젯이 화면에 있는 동안 Daily Anatomy iframe은 클릭을 안 받음 (iframe 위에 띄우는 창을 감쌀 것)
+class FrameCover extends StatefulWidget {
+  final Widget child;
+  const FrameCover({super.key, required this.child});
+  @override
+  State<FrameCover> createState() => _FrameCoverState();
+}
+
+class _FrameCoverState extends State<FrameCover> {
+  @override
+  void initState() {
+    super.initState();
+    daBridge.cover(true);
+  }
+
+  @override
+  void dispose() {
+    daBridge.cover(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// 대화상자·아래에서 올라오는 창(PopupRoute)이 열려 있는 동안도 같은 처리 — MaterialApp navigatorObservers에
+class FrameCoverObserver extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PopupRoute) daBridge.cover(true);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PopupRoute) daBridge.cover(false);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PopupRoute) daBridge.cover(false);
   }
 }

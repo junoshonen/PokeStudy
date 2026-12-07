@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import 'adventure.dart';
+import 'da_frame.dart';
 import 'dex.dart';
 import 'guide.dart';
 import 'items.dart';
@@ -36,6 +37,7 @@ class GameApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'PokéStudy',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [FrameCoverObserver()],
         theme: ThemeData(
           useMaterial3: true,
           scaffoldBackgroundColor: Colors.white,

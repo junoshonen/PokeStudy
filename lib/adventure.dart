@@ -556,7 +556,7 @@ class _AdventureSceneState extends State<AdventureScene> {
         ])),
     ])),
       if (_toasts.isNotEmpty && _alert == null) Positioned.fill(child: IgnorePointer(child: _HiddenToast(key: ValueKey(_toastN), t: _toasts.first))),
-      if (_alert != null) Positioned.fill(child: _WantAlert(mon: _alert!, onPick: _alertPick)),
+      if (_alert != null) Positioned.fill(child: FrameCover(child: _WantAlert(mon: _alert!, onPick: _alertPick))),
     ]);
     });
   }
