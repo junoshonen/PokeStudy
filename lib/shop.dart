@@ -42,16 +42,24 @@ class _ShopSceneState extends State<ShopScene> {
     }
   }
 
-  String _q = ''; // '기술머신'·'모든 기술' 이름 찾기 (11/23, 기술머신 11/27)
-  bool get _searchable => _pocket == 'tm' || _pocket == 'tmx';
+  String _q = ''; // 기술머신 이름 찾기 (11/23, 기술머신 11/27)
+  bool get _searchable => _pocket == 'tm';
+  final Set<int> _types = {}; // 기술 타입 거르기 (체크한 타입만, 비면 전체 — 12/8 준호님)
+  bool _typeOpen = false;
   final _qc = TextEditingController();
   List<GameItem> get _list {
     final q = _q.replaceAll(' ', '');
     final l = [
       for (final it in items.list)
-        if (inPocket(it, _pocket) && (_sell ? save.count(it.id) > 0 : true) && (!_searchable || q.isEmpty || it.name.replaceAll(' ', '').contains(q))) it
+        if (inPocket(it, _pocket) && (_sell ? save.count(it.id) > 0 : true) && (!_searchable || q.isEmpty || it.name.replaceAll(' ', '').contains(q)) &&
+            (!_searchable || _types.isEmpty || (it.move != null && _types.contains(dex.moves[it.move]?.type)))) it
     ];
-    if (_pocket == 'tmx') l.sort((a, b) => a.name.compareTo(b.name)); // 가나다순
+    // 번호 있는 기술머신·비전머신·궁극기는 그 순서 그대로, 그 뒤 나머지 모든 기술은 가나다순
+    if (_pocket == 'tm') {
+      final a = [for (final it in l) if (it.cat == 'tm') it];
+      final b = [for (final it in l) if (it.cat != 'tm') it]..sort((x, y) => x.name.compareTo(y.name));
+      return [...a, ...b];
+    }
     return l;
   }
 
@@ -206,6 +214,7 @@ class _ShopSceneState extends State<ShopScene> {
                   ),
                 ),
               ),
+            if (_searchable) _typeBar(),
             Expanded(child: list.isEmpty
               ? Center(child: PText(_sell ? '팔 수 있는 것이 없다.' : '파는 물건이 없습니다.', size: 12, color: PX.inkDim))
               : ListView.builder(
@@ -216,9 +225,9 @@ class _ShopSceneState extends State<ShopScene> {
                     final can = _sell || save.money >= it.price;
                     return MouseRegion(
                       cursor: SystemMouseCursors.click,
-                      onEnter: (_) => setState(() => _hover = i),
                       child: GestureDetector(
-                        onTap: _pick != null ? null : () => _choose(it),
+                        // 누르면 오른쪽에 설명(기술 정보), 한 번 더 누르거나 [사기]로 삼 (12/8 준호님)
+                        onTap: _pick != null ? null : () => i == _hover ? _choose(it) : setState(() => _hover = i),
                         child: Container(
                           color: i == _hover ? const Color(0xFFFFF1C9) : Colors.transparent,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -294,6 +303,64 @@ class _ShopSceneState extends State<ShopScene> {
         Expanded(child: SingleChildScrollView(child: PText('${dex.moves[it.move]!.desc}${it.keep ? '\n(써도 없어지지 않는다)' : ''}', size: 10, height: 1.4))),
       ] else
         Expanded(child: PText(it.desc, size: 10, height: 1.4)),
+      const SizedBox(height: 3),
+      SizedBox(width: double.infinity, child: PButton(_sell ? '팔기' : '사기', size: 11, padding: const EdgeInsets.fromLTRB(4, 2, 4, 2), onTap: () => _choose(it))),
+    ]);
+  }
+
+  /// 기술 타입 거르기: [타입 ▾] 누르면 17개 체크 칸 (여러 개 고를 수 있음)
+  Widget _typeBar() {
+    final label = _types.isEmpty ? '타입: 전체' : '타입: ${[for (final t in _types.toList()..sort()) typeNameOf(t)].join('·')}';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: () => setState(() => _typeOpen = !_typeOpen),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: PText('$label ${_typeOpen ? '▴' : '▾'}', size: 11, bold: true, color: PX.blue, maxLines: 1),
+            ),
+          ),
+        ),
+        if (_types.isNotEmpty)
+          GestureDetector(
+            onTap: () => setState(() {
+              _types.clear();
+              _hover = 0;
+            }),
+            child: const MouseRegion(cursor: SystemMouseCursors.click, child: PText('모두 풀기', size: 10, color: PX.inkDim)),
+          ),
+      ]),
+      if (_typeOpen)
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 2),
+          child: Wrap(spacing: 3, runSpacing: 3, children: [
+            for (var t = 1; t <= 17; t++)
+              GestureDetector(
+                onTap: () => setState(() {
+                  _types.contains(t) ? _types.remove(t) : _types.add(t);
+                  _hover = 0;
+                }),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(3, 1, 5, 1),
+                    decoration: BoxDecoration(
+                      color: _types.contains(t) ? (typeColors[t] ?? Colors.grey) : Colors.white,
+                      border: Border.all(color: typeColors[t] ?? Colors.grey),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(_types.contains(t) ? Icons.check_box : Icons.check_box_outline_blank, size: 11, color: _types.contains(t) ? Colors.white : typeInk(t)),
+                      const SizedBox(width: 2),
+                      PText(typeNameOf(t), size: 10, color: _types.contains(t) ? Colors.white : typeInk(t), shadow: null),
+                    ]),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      const SizedBox(height: 2),
     ]);
   }
 

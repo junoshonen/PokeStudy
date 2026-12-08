@@ -39,8 +39,7 @@ const pockets = [
   ('med', '회복'),
   ('battle', '배틀'),
   ('evo', '진화'),
-  ('tm', '기술머신'),
-  ('tmx', '모든 기술'),
+  ('tm', '기술머신'), // 12/8 준호님: '모든 기술'을 기술머신 하나로 합침
   ('key', '중요한 물건'),
 ];
 
@@ -48,6 +47,7 @@ const pockets = [
 bool inPocket(GameItem it, String p) => switch (p) {
       'med' => it.cat == 'med' || it.cat == 'status' || it.cat == 'revive' || it.cat == 'pp',
       'evo' => it.cat == 'evo' || it.cat == 'happy', // 포핀(친밀도)은 진화 주머니에
+      'tm' => it.cat == 'tm' || it.cat == 'tmx', // 기술머신 + 모든 기술 (12/8)
       _ => it.cat == p,
     };
 
