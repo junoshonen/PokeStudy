@@ -1,4 +1,4 @@
-// PokéStudy 도감 (1~4세대 493마리) — 스타팅 화면과 같은 구성: 왼쪽 자세히 · 위 거르기 · 가운데 칸
+// PokéStudy 도감 (1~5세대 649마리) — 스타팅 화면과 같은 구성: 왼쪽 자세히 · 위 거르기 · 가운데 칸
 // 못 본 포켓몬 = ?, 본 포켓몬 = 그림자, 잡은 포켓몬 = 그림·설명 다 보임
 import 'package:flutter/material.dart';
 
@@ -149,7 +149,7 @@ class _PokedexSceneState extends State<PokedexScene> {
     late void Function(int) pick;
     switch (f) {
       case '세대':
-        items = ['전체', '1세대', '2세대', '3세대', '4세대'];
+        items = ['전체', '1세대', '2세대', '3세대', '4세대', '5세대'];
         pick = (i) => _gen = i == 0 ? null : i;
       case '타입':
         final ts = List.generate(17, (i) => i + 1);

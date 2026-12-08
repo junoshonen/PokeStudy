@@ -597,7 +597,7 @@ class TypeTag extends StatelessWidget {
   }
 }
 
-/// 앞모습(보통) 493장을 모은 한 장 (content/mon/front.png, tools/mon/atlas.py): 칸 80px, 가로 25칸
+/// 앞모습(보통) 649장(1~5세대)을 모은 한 장 (content/mon/front.png, tools/mon/atlas.py): 칸 80px, 가로 25칸
 final frontAtlas = ValueNotifier<ui.Image?>(null);
 bool _atlasTried = false;
 Future<void> loadFrontAtlas() async {
@@ -638,7 +638,7 @@ class MonSprite extends StatelessWidget {
   const MonSprite(this.id, {super.key, this.size = 80, this.back = false, this.shiny = false, this.dim = false});
   @override
   Widget build(BuildContext context) {
-    if (!back && !shiny && id >= 1 && id <= 493) {
+    if (!back && !shiny && id >= 1 && id <= 649) {
       return ValueListenableBuilder<ui.Image?>(
         valueListenable: frontAtlas,
         builder: (_, atlas, __) {

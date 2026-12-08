@@ -429,7 +429,7 @@ class _StarterSceneState extends State<StarterScene> {
     void Function(int) pick;
     switch (f) {
       case '세대':
-        items = ['전체', '1세대', '2세대', '3세대', '4세대'];
+        items = ['전체', '1세대', '2세대', '3세대', '4세대', '5세대'];
         pick = (i) => _gen = i == 0 ? null : i;
       case '타입':
         final ts = {for (final s in dex.starters) ...dex.sp(s).types}.toList()..sort();

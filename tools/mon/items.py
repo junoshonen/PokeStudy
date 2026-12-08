@@ -138,15 +138,17 @@ for mv in sorted(_have - _known - {165}):  # 165 몸부림 뺌
 # 기술머신으로 배울 수 있는 포켓몬 (플라티나 기준, pokemon_move_method 4 = machine)
 can = collections.defaultdict(set)
 for r in rd('pokemon_moves.csv'):
-    if i(r['version_group_id']) == 9 and i(r['pokemon_move_method_id']) == 4 and i(r['pokemon_id']) <= 493:
+    if (i(r['version_group_id']) == 9 and i(r['pokemon_move_method_id']) == 4 and i(r['pokemon_id']) <= 493) or \
+       (i(r['version_group_id']) == 11 and i(r['pokemon_move_method_id']) == 4 and 494 <= i(r['pokemon_id']) <= 649):  # 5세대 포켓몬: 블랙·화이트 기술머신
         mv = i(r['move_id'])
         if mv in tms: can[i(r['pokemon_id'])].add(tms[mv])
 # 모든 기술: 4세대(DP·Pt·HGSS)에서 어떤 방법으로든 배우는 포켓몬
 for r in rd('pokemon_moves.csv'):
-    if i(r['version_group_id']) in (8, 9, 10) and i(r['pokemon_id']) <= 493 and i(r['move_id']) in allmv:
+    pid_ = i(r['pokemon_id'])
+    if i(r['move_id']) in allmv and ((i(r['version_group_id']) in (8, 9, 10) and pid_ <= 493) or (i(r['version_group_id']) == 11 and pid_ <= 649)):  # 5세대 포켓몬·5세대 기술은 블랙·화이트
         can[i(r['pokemon_id'])].add(allmv[i(r['move_id'])])
 for r in rd('pokemon_moves.csv'):
-    if i(r['version_group_id']) == 9 and i(r['pokemon_move_method_id']) == 3 and i(r['pokemon_id']) <= 493 and i(r['move_id']) in ult:
+    if ((i(r['version_group_id']) == 9 and i(r['pokemon_id']) <= 493) or (i(r['version_group_id']) == 11 and 494 <= i(r['pokemon_id']) <= 649)) and i(r['pokemon_move_method_id']) == 3 and i(r['move_id']) in ult:
         can[i(r['pokemon_id'])].add(ult[i(r['move_id'])])
 
 # 진화 도구: {포켓몬: [[진화 후, 도구 id]]} — 교환 진화(도구 지니고 교환 포함)는 '연결의 끈'
@@ -154,11 +156,12 @@ evo = collections.defaultdict(list)
 spec = {i(r['id']): r for r in rd('pokemon_species.csv')}
 for r in rd('pokemon_evolution.csv'):
     to = i(r['evolved_species_id'])
-    if to > 493: continue
+    if to > 649: continue
     frm = i(spec[to]['evolves_from_species_id'])
     trig = i(r['evolution_trigger_id'])
     if trig == 3 and r['trigger_item_id']:
         it = byid[i(r['trigger_item_id'])]
+        if it == 'ice-stone' and to != 471: continue  # 얼음의돌은 글레이시아만 (식스테일·모래두지 알로라 모습 진화 빼기)
         if any(x['id'] == it for x in out): evo[frm].append([to, it])
     elif trig == 2:
         held = byid.get(i(r['held_item_id'])) if r.get('held_item_id') else None

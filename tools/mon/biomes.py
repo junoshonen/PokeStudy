@@ -1,6 +1,6 @@
 # PokéRogue(오픈소스, AGPL-3.0, github.com/pagefaultgames/pokerogue) 지역(바이옴)별 출현 자료 → content/mon/biomes.json
 #   python3 tools/mon/biomes.py <pokerogue 저장소 폴더>
-# 지역마다 희귀도 단계별 포켓몬(시간대 구분 없이 합침, 1~4세대 493까지만) + 다음 지역 연결 + 트레이너 종류
+# 지역마다 희귀도 단계별 포켓몬(시간대 구분 없이 합침, 1~5세대 649까지 (12/8 5세대 추가)) + 다음 지역 연결 + 트레이너 종류
 # 뽑기(PokéRogue arena.ts): 0~511 중 ≥156 흔함, ≥32 조금 드묾, ≥6 드묾, ≥1 아주 드묾, 0 매우 드묾 / 보스 0~63: ≥20 보스, ≥6 보스 드묾, ≥1 아주, 0 매우
 import json, os, re, sys
 R = sys.argv[1]
@@ -25,7 +25,7 @@ for f in sorted(os.listdir(os.path.join(R, 'src/data/balance/biomes'))):
     pools = {}
     parts = re.split(r'\[BiomePoolTier\.([A-Z_]+)\]', pool_src)
     for k in range(1, len(parts), 2):
-        ids = sorted({sp[x] for x in re.findall(r'SpeciesId\.([A-Z0-9_]+)', parts[k + 1]) if x in sp and sp[x] <= 493})
+        ids = sorted({sp[x] for x in re.findall(r'SpeciesId\.([A-Z0-9_]+)', parts[k + 1]) if x in sp and sp[x] <= 649})
         pools[parts[k]] = ids
     tr_src = t[t.index('const trainerPool'):] if 'const trainerPool' in t else ''
     tr = {}

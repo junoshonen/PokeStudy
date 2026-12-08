@@ -1,4 +1,4 @@
-// PokéStudy 도감 자료 (content/mon/mon.json: 1~4세대 493마리, PokeAPI 공식 자료 → tools/mon/build.py)
+// PokéStudy 도감 자료 (content/mon/mon.json: 1~5세대 649마리 (12/8 5세대 추가), PokeAPI 공식 자료 → tools/mon/build.py)
 // + 내 포켓몬 한 마리(개체값·노력치·성격·특성·기술) — 4세대 규칙
 import 'dart:convert';
 import 'dart:math';
@@ -40,7 +40,7 @@ class Species {
         weight = ((j['wt'] ?? 0) as num).toDouble(),
         evYield = List<int>.from(j['ey'] ?? const [0, 0, 0, 0, 0, 0]);
 
-  int get gen => id <= 151 ? 1 : id <= 251 ? 2 : id <= 386 ? 3 : 4;
+  int get gen => id <= 151 ? 1 : id <= 251 ? 2 : id <= 386 ? 3 : id <= 493 ? 4 : 5;
 }
 
 class MoveData {
